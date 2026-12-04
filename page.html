@@ -1,0 +1,699 @@
+<title>IND v SL Vox Pop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700&display=swap">
+<style>
+/* Layout: one screen, no scrolling. A quiet host bar on top, the round title large under it, the clue in the middle,
+   and the buttons the host taps at the bottom, inside thumb reach. One look only (floodlit night): it films well. */
+:root {
+  color-scheme: dark;
+  --ground: #06112e;
+  --ground-2: #0c1d4a;
+  --card: #132a66;
+  --ink: #f4f7ff;
+  --mute: #a3b3dc;
+  --gold: #ffc531;
+  --yes: #37e08c;
+  --no: #ff6b5e;
+  --shirt: #1f6fe6;
+  --shirt-2: #0f4bb0;
+  --trim: #ff8a1f;
+  --line: rgba(255, 255, 255, 0.16);
+  --display: "Anton", "Arial Narrow", Impact, sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html, body { height: 100%; }
+body {
+  background: radial-gradient(120% 70% at 50% 0%, var(--ground-2), var(--ground) 70%) var(--ground);
+  color: var(--ink);
+  font-family: var(--text);
+  display: flex;
+  flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 12px;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* Home and set pickers */
+.home { overflow-y: auto; gap: 12px; }
+.brand { font-family: var(--display); font-size: clamp(40px, 13vw, 64px); line-height: 0.95; text-transform: uppercase; margin: 6px 0 0; }
+.brand span { color: var(--gold); }
+.match { color: var(--mute); font-weight: 600; font-size: 15px; margin: 0; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; min-height: 96px; display: grid; align-content: space-between; gap: 6px; }
+.tile u { text-decoration: none; font-family: var(--display); color: var(--gold); font-size: 20px; }
+.tile b { font-family: var(--display); font-weight: 400; font-size: 20px; text-transform: uppercase; line-height: 1.08; letter-spacing: 0.01em; }
+.tile small { color: var(--mute); font-size: 12px; font-weight: 600; }
+.ladders { display: grid; gap: 10px; }
+.ladder { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; min-height: 76px; }
+.ladder b { font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: 0.02em; text-transform: uppercase; }
+.ladder small { grid-column: 1; color: var(--mute); font-size: 14px; font-weight: 500; }
+.ladder i { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-weight: 700; color: var(--ground); background: var(--gold); border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+.foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; color: var(--mute); font-size: 13px; font-weight: 500; }
+.foot button { text-decoration: underline; padding: 10px 0; }
+
+/* Host bar: small and quiet, for the person holding the phone */
+.bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; }
+.bar .n { text-align: center; font-family: var(--display); font-size: 22px; letter-spacing: 0.04em; color: var(--mute); }
+.bar .n b { font-weight: 400; color: var(--ink); }
+.ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--mute); }
+.ic:active { background: var(--line); }
+.ic[disabled] { opacity: 0.25; }
+.ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Round title: big enough to read on camera */
+.head { text-align: center; }
+.head b { display: block; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1.02; letter-spacing: 0.02em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.head span { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); text-wrap: balance; }
+
+.stage { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; perspective: 1400px; }
+.line { min-height: 30px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700; text-align: center; }
+.line small { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+.line .lab { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.line img { width: 38px; height: 38px; max-width: none; border-radius: 50%; object-fit: cover; filter: grayscale(1) brightness(0.75); box-shadow: 0 0 0 2px var(--line); flex: none; }
+.ctl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.ctl .wide { grid-column: span 2; }
+.btn { min-height: 60px; border-radius: 16px; font-weight: 700; font-size: 18px; line-height: 1.15; padding: 4px 8px; border: 2px solid var(--line); }
+.btn.go { background: var(--gold); color: var(--ground); border-color: var(--gold); }
+.btn.yes { background: var(--yes); border-color: var(--yes); color: #04210f; }
+.btn.no { border-color: var(--no); color: var(--no); }
+.btn svg { width: 22px; height: 22px; vertical-align: -4px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Photos */
+.init { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: clamp(40px, 22cqw, 110px); color: var(--gold); background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(255, 255, 255, 0.04) 14px 28px); }
+img.pic { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 22%; pointer-events: none; }
+
+/* Reveal card: the clue on the front, the player on the back */
+.flip { position: relative; width: min(100cqw, 80cqh); height: min(100cqh, 125cqw); transform-style: preserve-3d; transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease, translate 0.2s ease; display: block; }
+.flip.on { transform: rotateY(180deg); }
+.flip.static { transition: none; }
+.flip.gone { opacity: 0; translate: -18% 0; }
+.flip.come { opacity: 0; translate: 18% 0; transition: none; }
+.face { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--card); box-shadow: 0 0 0 2px var(--line); }
+.face.front { container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(90% 70% at 50% 35%, var(--card), var(--ground-2)); }
+.face.front > svg { width: 94%; height: 94%; flex: none; }
+.face.back { transform: rotateY(180deg); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
+.person { position: relative; min-width: 0; overflow: hidden; container-type: size; }
+.face.front > .person, .shot { position: absolute; inset: 0; overflow: hidden; }
+.plate { position: absolute; inset: auto 0 0 0; padding: 70px 14px 14px; background: linear-gradient(to top, rgba(3, 8, 26, 0.96) 40%, rgba(3, 8, 26, 0)); text-align: left; }
+.plate .first { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.plate .last { display: block; font-family: var(--display); text-transform: uppercase; line-height: 1.04; white-space: nowrap; }
+.plate .role { display: block; margin-top: 4px; font-size: 16px; font-weight: 700; color: var(--gold); }
+.plate.q .last { white-space: normal; font-size: 30px; color: var(--gold); }
+.num { position: absolute; top: 12px; left: 12px; z-index: 2; background: var(--gold); color: var(--ground); font-family: var(--display); font-size: 30px; line-height: 1; padding: 8px 14px 5px; border-radius: 12px; }
+.emo { font-size: clamp(64px, 27cqw, 130px); line-height: 1.15; text-align: center; }
+.let { text-align: center; padding: 0 16px; }
+.let b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(96px, 38cqw, 190px); line-height: 1; letter-spacing: 0.04em; }
+.let.nick b { font-size: clamp(44px, 17cqw, 88px); line-height: 1.06; letter-spacing: 0.02em; text-wrap: balance; }
+.let span { display: block; margin-top: 10px; font-size: 20px; font-weight: 700; color: var(--gold); text-wrap: balance; }
+.strip { position: relative; overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 3px var(--gold); width: min(92cqw, calc(78cqh * var(--ar, 3))); aspect-ratio: var(--ar, 3); flex: none; }
+.strip img { position: absolute; max-width: none; height: auto; }
+.cap { font-size: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.mask { position: absolute; background: var(--ground); border-radius: 44%; display: grid; place-items: center; font-family: var(--display); color: var(--gold); font-size: 64px; box-shadow: 0 0 0 4px var(--gold); }
+.ans { position: absolute; inset: 0; display: grid; place-content: center; padding: 22px; text-align: center; }
+.ans b { font-family: var(--display); font-weight: 400; font-size: 36px; line-height: 1.1; text-transform: uppercase; text-wrap: balance; }
+.ans span span { display: block; margin-top: 12px; color: var(--mute); font-weight: 600; font-size: 18px; text-wrap: balance; }
+
+/* Face-offs: two whole-face cards side by side */
+.arena { width: 100%; height: 100%; position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; justify-items: center; }
+.slot { position: relative; width: 100%; aspect-ratio: 9 / 19; max-height: 100%; min-width: 0; }
+.card { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; text-align: center; transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.24s ease; }
+.card .ph { position: relative; flex: 1; min-height: 0; border-radius: 20px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 2px var(--line); transition: box-shadow 0.12s ease; display: grid; grid-auto-rows: 1fr; gap: 3px; }
+.card .ph > .p { position: relative; overflow: hidden; container-type: size; }
+.card .who { flex: none; }
+.card .first { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.card .last { display: block; font-family: var(--display); text-transform: uppercase; line-height: 1.05; white-space: nowrap; }
+.card .tick { position: absolute; top: 10px; right: 10px; width: 52px; height: 52px; border-radius: 50%; background: var(--yes); display: grid; place-items: center; transform: scale(0); transition: transform 0.16s cubic-bezier(0.3, 1.6, 0.5, 1); z-index: 2; }
+.card .tick svg { width: 30px; height: 30px; fill: none; stroke: #04210f; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.card.win .ph { box-shadow: 0 0 0 5px var(--yes); }
+.card.win .tick { transform: scale(1); }
+.card.off-l { transform: translateX(-125%) rotate(-7deg); opacity: 0; }
+.card.off-r { transform: translateX(125%) rotate(7deg); opacity: 0; }
+.team { position: absolute; top: 10px; left: 10px; z-index: 2; font-family: var(--display); font-size: 18px; line-height: 1; padding: 6px 10px 4px; border-radius: 8px; }
+.ind { background: var(--shirt); color: #fff; }
+.sl { background: var(--gold); color: var(--ground); }
+.or { position: absolute; left: 50%; top: 42%; translate: -50% -50%; width: 50px; height: 50px; border-radius: 50%; background: var(--gold); color: var(--ground); font-family: var(--display); font-size: 20px; display: grid; place-items: center; box-shadow: 0 0 0 5px var(--ground); pointer-events: none; z-index: 3; }
+.arena.done { grid-template-columns: 1fr; }
+.arena.done .slot { aspect-ratio: 4 / 5; }
+.arena.done .slot.lose, .arena.done .or { display: none; }
+.crown { position: absolute; top: 12px; left: 12px; z-index: 3; background: var(--gold); color: var(--ground); font-family: var(--display); font-size: 26px; letter-spacing: 0.06em; padding: 6px 16px 4px; border-radius: 10px; }
+.arena canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+.chips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; width: 100%; }
+.chip { height: 30px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-family: var(--display); font-size: 14px; font-weight: 400; display: grid; place-items: center; color: var(--mute); }
+.chip.ind { background: var(--shirt); color: #fff; border-color: transparent; }
+.chip.sl { background: var(--gold); color: var(--ground); border-color: transparent; }
+.chip.cur { box-shadow: 0 0 0 2px var(--ink); }
+
+/* Blind ranking */
+.rank { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; }
+.now { flex: none; display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; background: var(--card); border-radius: 18px; padding: 10px; box-shadow: 0 0 0 3px var(--gold); min-height: 112px; }
+.now.txt { grid-template-columns: 1fr; padding: 14px 18px; }
+.now .ph, .rslot .ph { position: relative; overflow: hidden; border-radius: 12px; container-type: size; }
+.now .ph { width: 92px; height: 92px; }
+.now b { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.05; text-transform: uppercase; }
+.now.txt b { font-family: var(--text); font-weight: 700; font-size: 22px; text-transform: none; line-height: 1.25; }
+.slots { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(5, 1fr); gap: 8px; }
+.rslot { display: grid; grid-template-columns: 40px auto 1fr; align-items: center; gap: 10px; border-radius: 16px; border: 2px dashed var(--line); padding: 4px 12px; text-align: left; min-height: 0; }
+.rslot i { font-style: normal; font-family: var(--display); font-size: 34px; color: var(--gold); text-align: center; }
+.rslot .ph { width: 46px; height: 46px; }
+.rslot b { font-family: var(--display); font-weight: 400; font-size: 24px; text-transform: uppercase; line-height: 1.05; }
+.rslot b.txt { font-family: var(--text); font-weight: 700; font-size: 15px; text-transform: none; line-height: 1.2; grid-column: 2 / span 2; }
+.rslot .mt { grid-column: 2 / span 2; color: var(--mute); font-weight: 600; font-size: 15px; }
+.rslot.full { border-style: solid; background: var(--card); }
+
+/* Hints, ladder, quiz, timer */
+.hints { width: 100%; display: grid; gap: 10px; align-content: center; }
+.hint { background: var(--card); border-radius: 18px; padding: 16px 18px; font-size: 24px; font-weight: 700; line-height: 1.25; border: 1px solid var(--line); text-wrap: balance; }
+.hint small { display: block; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.hint.old { opacity: 0.6; font-size: 17px; padding: 10px 16px; }
+.rungs { width: 100%; display: grid; gap: 8px; align-content: center; }
+.rung { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; border-radius: 14px; padding: 10px 14px; background: var(--card); opacity: 0.45; min-height: 54px; }
+.rung b { font-family: var(--display); font-weight: 400; font-size: 30px; }
+.rung span { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.rung.on { opacity: 1; box-shadow: 0 0 0 3px var(--gold); }
+.rung.on span { font-size: 19px; font-weight: 700; }
+.rung.on em { display: block; font-style: normal; color: var(--gold); margin-top: 6px; }
+.rung.ok { opacity: 1; background: var(--yes); color: #04210f; }
+.quiz { width: 100%; display: grid; gap: 12px; align-content: center; }
+.quiz .q { font-size: 24px; font-weight: 700; line-height: 1.25; text-wrap: balance; margin-bottom: 4px; }
+.opt { min-height: 64px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); font-size: 20px; font-weight: 700; text-align: left; padding: 12px 18px; }
+.opt.ok { background: var(--yes); color: #04210f; border-color: var(--yes); }
+.opt.bad { border-color: var(--no); color: var(--no); }
+.opt.dim { opacity: 0.45; }
+.fact { color: var(--mute); font-size: 17px; font-weight: 600; min-height: 46px; line-height: 1.3; }
+.timer { width: 100%; display: grid; gap: 16px; justify-items: center; align-content: center; }
+.chal { font-size: 24px; font-weight: 700; text-align: center; text-wrap: balance; line-height: 1.25; }
+.ring { position: relative; width: min(220px, 60cqw); aspect-ratio: 1; }
+.ring svg { width: 100%; height: 100%; }
+.ring .trk { fill: none; stroke: var(--card); stroke-width: 14; }
+.ring .arc { fill: none; stroke: var(--gold); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 400; font-size: 96px; }
+.ring.over .arc { stroke: var(--no); }
+.ring.over b { color: var(--no); }
+.answers { color: var(--mute); font-size: 16px; font-weight: 600; text-align: center; min-height: 44px; line-height: 1.35; text-wrap: balance; }
+
+/* Scores */
+.score { text-align: center; }
+.score > b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(96px, 36cqw, 170px); line-height: 1; color: var(--gold); }
+.score > b em { font-style: normal; color: var(--mute); font-size: 0.5em; }
+.score > b i { font-style: normal; }
+.score > b i.blue { color: #6aa8ff; }
+.score > span { display: block; font-size: 18px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.score p { margin: 14px 0 0; color: var(--mute); font-size: 15px; font-weight: 600; text-wrap: balance; }
+
+.credits { overflow-y: auto; -webkit-user-select: text; user-select: text; }
+.credits p, .credits li { color: var(--mute); font-size: 13px; line-height: 1.5; margin: 0; }
+.credits ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.credits a { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .card, .card .tick, .flip, .ring .arc { transition: none; } }
+</style>
+
+<main id="home" class="screen home">
+  <h1 class="brand">Vox <span>Pop</span></h1>
+  <p class="match">India v Sri Lanka · 2nd ODI · Bengaluru · 16 December</p>
+  <div class="tiles" id="rounds"></div>
+  <div class="foot"><span id="ready">Loading photos…</span><button type="button" id="toCredits">Photo credits</button></div>
+</main>
+
+<main id="sets" class="screen home" hidden>
+  <div class="bar"><button type="button" class="ic" id="setsBack" aria-label="Back to rounds"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><span></span></div>
+  <div class="head"><b id="setsTitle"></b><span id="setsSub"></span></div>
+  <div class="ladders" id="setList"></div>
+</main>
+
+<main id="play" class="screen" hidden>
+  <div class="bar">
+    <button type="button" class="ic" id="pBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="n" id="pCount"></div>
+    <button type="button" class="ic" id="pUndo" aria-label="Undo the last tap" disabled><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg></button>
+  </div>
+  <div class="head"><b id="pTitle"></b><span id="pSub"></span></div>
+  <div class="stage" id="stage"></div>
+  <div class="line" id="pLine"></div>
+  <div class="ctl" id="pCtl"></div>
+</main>
+
+<main id="credits" class="screen credits" hidden>
+  <div class="bar"><button type="button" class="ic" id="creditsBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><span></span></div>
+  <div class="head"><b>Photo credits</b></div>
+  <p>Photos are from Wikimedia Commons under the licences shown. Cropped to fit.</p>
+  <ul id="creditList"></ul>
+</main>
+
+<script>
+// ---------- Data ----------
+// Players: first name, last name. Photo files are img/<key>.jpg.
+const P = {
+  "shubman-gill": ["Shubman", "Gill"], "kl-rahul": ["KL", "Rahul"], "yuvraj-singh": ["Yuvraj", "Singh"],
+  "sourav-ganguly": ["Sourav", "Ganguly"], "virender-sehwag": ["Virender", "Sehwag"], "ms-dhoni": ["MS", "Dhoni"],
+  "rohit-sharma": ["Rohit", "Sharma"], "sachin-tendulkar": ["Sachin", "Tendulkar"], "virat-kohli": ["Virat", "Kohli"],
+  "wanindu-hasaranga": ["Wanindu", "Hasaranga"], "kuldeep-yadav": ["Kuldeep", "Yadav"], "lasith-malinga": ["Lasith", "Malinga"],
+  "jasprit-bumrah": ["Jasprit", "Bumrah"], "sanath-jayasuriya": ["Sanath", "Jayasuriya"], "kumar-sangakkara": ["Kumar", "Sangakkara"],
+  "muttiah-muralitharan": ["Muttiah", "Muralitharan"], "kusal-mendis": ["Kusal", "Mendis"], "arjuna-ranatunga": ["Arjuna", "Ranatunga"],
+  "kapil-dev": ["Kapil", "Dev"], "mohammed-siraj": ["Mohammed", "Siraj"], "maheesh-theekshana": ["Maheesh", "Theekshana"],
+  "mohammed-shami": ["Mohammed", "Shami"], "zaheer-khan": ["Zaheer", "Khan"], "chaminda-vaas": ["Chaminda", "Vaas"], "anil-kumble": ["Anil", "Kumble"],
+  "hardik-pandya": ["Hardik", "Pandya"], "suryakumar-yadav": ["Suryakumar", "Yadav"], "ravindra-jadeja": ["Ravindra", "Jadeja"],
+  "rishabh-pant": ["Rishabh", "Pant"], "ravichandran-ashwin": ["R", "Ashwin"], "shikhar-dhawan": ["Shikhar", "Dhawan"],
+  "tillakaratne-dilshan": ["Tillakaratne", "Dilshan"], "rahul-dravid": ["Rahul", "Dravid"], "mahela-jayawardene": ["Mahela", "Jayawardene"],
+  "angelo-mathews": ["Angelo", "Mathews"], "pathum-nissanka": ["Pathum", "Nissanka"], "dasun-shanaka": ["Dasun", "Shanaka"], "gautam-gambhir": ["Gautam", "Gambhir"]
+};
+const FACES = /*FACES*/{}/*END*/;      // key -> [x, y, w, h] of the face, as fractions of the photo
+const CREDITS = /*CREDITS*/{}/*END*/;
+const EXTRA = /*EXTRA*/{}/*END*/;      // extra photo keys (action shots) -> player key
+
+const JERSEY = [["18", ["virat-kohli"], "“King”"], ["45", ["rohit-sharma"], "“Hitman”"], ["7", ["ms-dhoni"], "2011 ka winning six"],
+  ["10", ["sachin-tendulkar"], "100 international hundreds"], ["1", ["kl-rahul"], "Karnataka ka apna"], ["93", ["jasprit-bumrah"], "Yorker"],
+  ["77", ["shubman-gill"], "India ka ODI captain"], ["33", ["hardik-pandya"], "All-rounder"], ["63", ["suryakumar-yadav"], "360 degree"],
+  ["8", ["ravindra-jadeja"], "Talwar wala celebration"], ["17", ["rishabh-pant"], "Left-hander, keeper"], ["12", ["yuvraj-singh"], "2011 World Cup ka Player of the Tournament"],
+  ["99", ["sourav-ganguly", "ravichandran-ashwin"], "Do naam batao", "Bonus: two right answers"], ["23", ["kuldeep-yadav"], "", "Last one: leave it for the comments", true]];
+const EYES = /*EYES*/[]/*END*/;        // [photo key, which strip of the face shows first]
+const BANDS = { eyes: [0.2, 0.52], hair: [-0.42, 0.16], smile: [0.58, 0.96], mo: [0.48, 0.8], beard: [0.52, 1.1] };
+const HEADS = /*HEADS*/[]/*END*/;      // [photo key, hint]
+const JOBS = /*JOBS*/[]/*END*/;        // [player key, what they do]
+const LADDERS = [
+  { name: "India ke batters", list: ["shubman-gill", "kl-rahul", "yuvraj-singh", "sourav-ganguly", "virender-sehwag", "ms-dhoni", "rohit-sharma", "sachin-tendulkar", "virat-kohli"] },
+  { name: "India ya Sri Lanka", list: ["wanindu-hasaranga", "kuldeep-yadav", "lasith-malinga", "jasprit-bumrah", "sanath-jayasuriya", "virender-sehwag", "kumar-sangakkara", "ms-dhoni", "muttiah-muralitharan", "sachin-tendulkar"] },
+  { name: "Captains", list: ["kusal-mendis", "shubman-gill", "rohit-sharma", "sourav-ganguly", "arjuna-ranatunga", "kapil-dev", "ms-dhoni"] },
+  { name: "Bowlers", list: ["mohammed-siraj", "maheesh-theekshana", "mohammed-shami", "wanindu-hasaranga", "zaheer-khan", "chaminda-vaas", "anil-kumble", "lasith-malinga", "muttiah-muralitharan", "jasprit-bumrah"] }
+];
+const PRIME = [
+  ["Openers", ["sachin-tendulkar", "virender-sehwag"], ["sanath-jayasuriya", "tillakaratne-dilshan"]], ["Number 3", ["virat-kohli"], ["kumar-sangakkara"]],
+  ["Middle order", ["rahul-dravid"], ["mahela-jayawardene"]], ["Finisher", ["ms-dhoni"], ["angelo-mathews"]],
+  ["Spinner", ["anil-kumble"], ["muttiah-muralitharan"]], ["Fast bowler", ["jasprit-bumrah"], ["lasith-malinga"]],
+  ["Left-arm swing", ["zaheer-khan"], ["chaminda-vaas"]], ["World Cup captain", ["kapil-dev"], ["arjuna-ranatunga"]]
+];
+const RANKS = [
+  { name: "India ke ODI legends", items: ["rohit-sharma", "kapil-dev", "ms-dhoni", "sachin-tendulkar", "virat-kohli"] },
+  { name: "Sri Lanka ke legends", items: ["lasith-malinga", "sanath-jayasuriya", "mahela-jayawardene", "kumar-sangakkara", "muttiah-muralitharan"] },
+  { name: "India v Sri Lanka ke pal", items: ["Rohit ke 264, Eden Gardens", "Siraj ke 6 for 21, Asia Cup final 2023", "317 run ki jeet, Thiruvananthapuram", "Sri Lanka 55 all out, World Cup 2023", "Dhoni ka six, World Cup 2011"] }
+];
+// Three hints, hardest first, then the answer: a player key, or text with a second line.
+const HINTS = [
+  [["World Cup final mein 103 not out, phir bhi haar", "Wankhede, 2011", "Sri Lanka ka right-hander"], "mahela-jayawardene"],
+  [["ODI final mein ek over mein 4 wicket", "6 for 21, Colombo 2023", "India ka fast bowler"], "mohammed-siraj"],
+  [["ODI mein teen double hundred", "264, Eden Gardens", "“Hitman”"], "rohit-sharma"],
+  [["175 not out against Zimbabwe, 1983", "Fast-bowling all-rounder", "India ka pehla World Cup-winning captain"], "kapil-dev"],
+  [["Test mein 800 wicket", "ODI mein 534 wicket", "Sri Lanka ka off-spinner"], "muttiah-muralitharan"],
+  [["India ke khilaaf 189, Sharjah 2000", "Left-handed opener", "Sri Lanka, 1996 World Cup winner"], "sanath-jayasuriya"],
+  [["100 international centuries", "Pehla ODI double hundred, 2010", "Jersey number 10"], "sachin-tendulkar"],
+  [["World Cup final mein 91 not out", "Jersey number 7", "Six maar ke World Cup jitaya"], "ms-dhoni"],
+  [["ODI mein sabse zyada hundreds", "166 not out against Sri Lanka, 2023", "Jersey number 18"], "virat-kohli"],
+  [["Is tour pe Sri Lanka ka captain", "Wicketkeeper", "Initials K.M."], "kusal-mendis"],
+  [["Poora final sirf 21.3 over mein khatam", "Ek team 50 all out", "Colombo, 2023"], ["Asia Cup final 2023", "India beat Sri Lanka by 10 wickets"]],
+  [["Target 275", "Gambhir 97", "Dhoni ka six"], ["2011 World Cup final", "India beat Sri Lanka by 6 wickets"]],
+  [["India 120 for 8, chasing 252", "Eden Gardens, 1996", "Match poora nahi hua"], ["1996 World Cup semi-final", "Awarded to Sri Lanka after crowd trouble"]],
+  [["India 390 for 5", "Saamne wali team 73 all out", "Thiruvananthapuram, 2023"], ["India beat Sri Lanka by 317 runs", "India's biggest ODI win by runs"]],
+  [["Dono teams 338", "World Cup 2011", "Isi stadium mein"], ["India v England, tie", "M. Chinnaswamy Stadium, 2011"]]
+];
+const EMOJI = [["🔨 👨", "Hit, man", "rohit-sharma"], ["👑", "King", "virat-kohli"], ["🚁 7️⃣", "Helicopter shot, number 7", "ms-dhoni"],
+  ["☀️ 👦", "Surya, kumar", "suryakumar-yadav"], ["🧱", "The Wall", "rahul-dravid"], ["❤️ 🐼", "Hardik, panda", "hardik-pandya"],
+  ["🐂 👖", "Rishabh means bull, pant", "rishabh-pant"], ["👪 🪔", "Kul, deep", "kuldeep-yadav"], ["✌️ ☀️", "Jaya is victory, suriya is sun", "sanath-jayasuriya"],
+  ["😂 🎨", "Hasa, ranga", "wanindu-hasaranga"], ["👼 🧮", "Angel, maths", "angelo-mathews"], ["🤴 🦁", "Yuvraj is prince, Singh is lion", "yuvraj-singh", true]];
+const INITIALS = [["K.M.", "Sri Lanka ka captain", ["kusal-mendis"]], ["S.G.", "India ke do captain, ek hi initials", ["shubman-gill", "sourav-ganguly"]],
+  ["W.H.", "Sri Lanka ka spinner, is squad mein", ["wanindu-hasaranga"]], ["P.N.", "Sri Lanka ka opener, is squad mein", ["pathum-nissanka"]],
+  ["D.S.", "Sri Lanka ka all-rounder, is squad mein", ["dasun-shanaka"]], ["M.M.", "800 Test wicket", ["muttiah-muralitharan"]],
+  ["K.S.", "Left-handed wicketkeeper", ["kumar-sangakkara"]], ["L.M.", "Yorker, side-arm action", ["lasith-malinga"]],
+  ["R.D.", "“The Wall”, Karnataka", ["rahul-dravid"]], ["A.K.", "Leg-spinner, Karnataka", ["anil-kumble"]]];
+// Question, three options, index of the right one, the fact shown after.
+const QUIZ = [
+  ["India aur Sri Lanka ne aapas mein kitne ODI khele hain?", ["71", "121", "171"], 2, "171. India 99, Sri Lanka 59."],
+  ["2011 World Cup final: Dhoni ne winning six kis bowler ko maara?", ["Lasith Malinga", "Nuwan Kulasekara", "Muttiah Muralitharan"], 1, "Nuwan Kulasekara."],
+  ["2011 final ka Player of the Match kaun tha?", ["Gautam Gambhir", "MS Dhoni", "Yuvraj Singh"], 1, "MS Dhoni, 91 not out. Gambhir made 97."],
+  ["2023 Asia Cup final mein Sri Lanka kitne pe all out hui?", ["50", "73", "99"], 0, "50, in 15.2 overs. India chased it in 6.1 overs."],
+  ["ODI ka sabse bada score, 264: Rohit ne kis team ke khilaaf banaya?", ["Australia", "Sri Lanka", "West Indies"], 1, "Sri Lanka, at Eden Gardens on 13 November 2014."],
+  ["Rohit ke teen ODI double hundreds mein se kitne Sri Lanka ke khilaaf hain?", ["1", "2", "3"], 1, "2: 264 and 208 not out."],
+  ["India ki runs se sabse badi ODI jeet kitne ki hai?", ["257", "302", "317"], 2, "317, against Sri Lanka at Thiruvananthapuram in January 2023."],
+  ["2023 World Cup mein India ne Sri Lanka ko kitne pe all out kiya?", ["55", "73", "99"], 0, "55, at Wankhede. India won by 302 runs."],
+  ["Pichhli ODI series, 2024 mein, kaun jeeta?", ["India", "Sri Lanka", "Barabar"], 1, "Sri Lanka, 2–0. Their first over India since 1997."],
+  ["2002 Champions Trophy kisne jeeti?", ["India", "Sri Lanka", "Dono"], 2, "Dono. The title was shared."],
+  ["Sri Lanka ne World Cup kab jeeta?", ["1992", "1996", "2007"], 1, "1996, under Arjuna Ranatunga, beating Australia in Lahore."],
+  ["India ka ODI mein sabse chhota total 54 hai. Kis team ke khilaaf?", ["Australia", "Pakistan", "Sri Lanka"], 2, "Sri Lanka, at Sharjah in 2000."],
+  ["India ne kitne ODI World Cup jeete hain?", ["1", "2", "3"], 1, "2: 1983 under Kapil Dev and 2011 under MS Dhoni."],
+  ["India ne kitne T20 World Cup jeete hain?", ["1", "2", "3"], 2, "3: 2007, 2024 and 2026."],
+  ["ODI ka pehla double hundred kisne banaya?", ["Virender Sehwag", "Sachin Tendulkar", "Rohit Sharma"], 1, "Sachin Tendulkar, 200 not out against South Africa in 2010."],
+  ["ODI mein sabse zyada hundreds kiske hain?", ["Sachin Tendulkar", "Virat Kohli", "Rohit Sharma"], 1, "Virat Kohli. He passed Sachin's 49 at the 2023 World Cup."],
+  ["Kapil Dev ke 175 not out kis team ke khilaaf the?", ["Zimbabwe", "West Indies", "Australia"], 0, "Zimbabwe, at Tunbridge Wells on 18 June 1983."],
+  ["India ki women's team ne pehla World Cup kab jeeta?", ["2017", "2022", "2025"], 2, "2025. They beat South Africa by 52 runs in Navi Mumbai."],
+  ["India ka ODI captain abhi kaun hai?", ["Rohit Sharma", "Shubman Gill", "KL Rahul"], 1, "Shubman Gill."],
+  ["Is stadium ka pehla ODI kin do teams ke beech hua tha?", ["India v Australia", "India v England", "India v Sri Lanka"], 2, "India v Sri Lanka, in 1982. India won by six wickets."],
+  ["2011 World Cup mein yahan India v England ka result kya tha?", ["India jeeta", "England jeeta", "Tie"], 2, "Tie. Both made 338, and Sachin scored 120."],
+  ["Rohit ka pehla ODI double hundred kis sheher mein aaya?", ["Kolkata", "Mohali", "Bengaluru"], 2, "Bengaluru. He made 209 at this ground."],
+  ["2011 World Cup mein Ireland ne yahan kis team ko haraya?", ["Pakistan", "England", "West Indies"], 1, "England. Kevin O'Brien made 113 off 63 balls."],
+  ["Yeh stadium kis baat mein pehla maana jaata hai?", ["Roof", "Solar power", "Pink ball"], 1, "Solar power. It was the first cricket stadium to run mostly on solar panels."]
+];
+const TIMER = [
+  ["10 second mein 5 Sri Lankan cricketers ke naam", "Any five, past or present"],
+  ["Is series ke Sri Lanka squad se 3 naam", "Kusal Mendis, Nissanka, Avishka Fernando, Rathnayake, Kamindu Mendis, Liyanage, Dinusha, Shanaka, Hasaranga, Wellalage, Theekshana, Chameera, Asitha Fernando, Madushanka, Eshan Malinga"],
+  ["India ke World Cup-winning captains, jitne yaad hain", "Kapil Dev 1983 · MS Dhoni 2007 and 2011 · Rohit Sharma 2024 · Suryakumar Yadav 2026"],
+  ["Karnataka ke 5 khiladi jo India ke liye khele", "Dravid, Kumble, Srinath, Venkatesh Prasad, Viswanath, Kirmani, KL Rahul, Uthappa, Mayank Agarwal, Manish Pandey, Prasidh Krishna"],
+  ["A se Z: har letter se ek cricketer. Pehli galti pe ruk jao", "Score is the letter reached"],
+  ["Dhoni ka 2011 wala six: apni bhasha mein 10 second ki commentary", "No right answer. The best one wins"]
+];
+// Nickname, player, hint. The last one is left open for the comments.
+const NICK = [["Hitman", "rohit-sharma", "Teen ODI double hundred"], ["Captain Cool", "ms-dhoni", "Jersey number 7"], ["The Wall", "rahul-dravid", "Karnataka, number 3"],
+  ["Master Blaster", "sachin-tendulkar", "100 international hundreds"], ["Dada", "sourav-ganguly", "Kolkata, left-hander"], ["Gabbar", "shikhar-dhawan", "Moustache, left-handed opener"],
+  ["Jumbo", "anil-kumble", "Leg-spinner, Karnataka"], ["Cheeku", "virat-kohli", "Jersey number 18"], ["Nawab of Najafgarh", "virender-sehwag", "Opener, Delhi"],
+  ["Haryana Hurricane", "kapil-dev", "1983"], ["Matara Mauler", "sanath-jayasuriya", "Sri Lanka ka left-handed opener"], ["SKY", "suryakumar-yadav", "360 degree"],
+  ["Miyan Bhai", "mohammed-siraj", "Hyderabad ka fast bowler", true]];
+const LADDER = [["100%", "India ka ODI captain kaun hai?", "Shubman Gill"], ["75%", "2011 final mein Dhoni ne winning six kis bowler ko maara?", "Nuwan Kulasekara"],
+  ["50%", "2023 Asia Cup final mein Sri Lanka kitne pe all out hui?", "50"], ["25%", "Is stadium ka pehla ODI kin do teams ke beech hua tha?", "India v Sri Lanka, 1982"],
+  ["1%", "1996 semi-final mein jab match ruka, India ka score kya tha?", "120 for 8"]];
+
+// ---------- Helpers ----------
+const $ = (id) => document.getElementById(id);
+const src = (k) => "img/" + k + ".jpg";
+const who = (k) => EXTRA[k] || k;
+const full = (k) => P[who(k)][0] + " " + P[who(k)][1];
+const last = (k) => P[who(k)][1];
+const ICON = { tick: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', cross: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+const raf2 = (f) => requestAnimationFrame(() => requestAnimationFrame(f));
+const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) {} };
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Load every photo up front so a tap never waits on the network.
+const cache = {};
+const keys = [...Object.keys(P), ...Object.keys(EXTRA)];
+let loaded = 0;
+keys.forEach((k) => { const im = new Image(); im.onload = im.onerror = () => { loaded++; if (loaded === keys.length) { $("ready").textContent = `${keys.filter((x) => cache[x].naturalWidth).length} of ${keys.length} photos ready`; fit(); } else $("ready").textContent = `Loading photos… ${loaded}/${keys.length}`; }; im.src = src(k); cache[k] = im; });
+const missing = (k) => cache[k].complete && !cache[k].naturalWidth;
+const pic = (k) => missing(k) ? `<span class="init">${P[who(k)][0][0]}${P[who(k)][1][0]}</span>` : `<img class="pic" data-k="${k}" src="${src(k)}" alt="">`;
+const person = (k, role) => `<span class="person">${pic(k)}<span class="plate"><span class="first">${P[who(k)][0]}</span><span class="last">${P[who(k)][1]}</span>${role ? `<span class="role">${role}</span>` : ""}</span></span>`;
+
+let wake, cur = {};
+function wakeOn() { if (!wake && navigator.wakeLock) navigator.wakeLock.request("screen").then((w) => { wake = w; w.addEventListener("release", () => { wake = null; }); }).catch(() => {}); }
+function show(id) { if (id !== "play" && cur.stop) cur.stop(); for (const s of ["home", "sets", "play", "credits"]) $(s).hidden = s !== id; }
+function enter(engine, title) { if (cur.stop) cur.stop(); cur = engine; $("pTitle").textContent = title; show("play"); wakeOn(); }
+const fitTitle = (t) => { if (t.offsetWidth) t.style.fontSize = Math.max(26, Math.min(58, t.parentElement.clientWidth / (t.textContent.length * 0.47))) + "px"; };
+function ui(o) { if (o.title) $("pTitle").textContent = o.title; $("pSub").textContent = o.sub || ""; $("pCount").innerHTML = o.count || ""; $("pLine").innerHTML = o.line || ""; $("pUndo").disabled = !o.undo; fitTitle($("pTitle")); }
+function ctl(list) { const c = $("pCtl"); c.replaceChildren(); for (const b of list) { if (!b) continue; const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (b.c || ""); x.innerHTML = b.t; x.onclick = b.f; c.append(x); } }
+const endBtns = (again) => [{ t: "All rounds", f: () => show("home") }, { t: "Next person", c: "go", f: again }];
+const score = (a, b, label, note) => `<div class="score"><b>${a}<em>/${b}</em></b><span>${label}</span>${note ? `<p>${note}</p>` : ""}</div>`;
+
+// Keeps faces in frame, sizes names to their box, lays out face strips and head masks.
+function focus(img, t) {
+  const f = FACES[img.dataset.k], im = cache[img.dataset.k], W = img.offsetWidth, H = img.offsetHeight;
+  if (!f || !im || !im.naturalWidth || !W) return;
+  const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight), dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+  const px = dw > W + 1 ? (W / 2 - (f[0] + f[2] / 2) * dw) / (W - dw) : 0.5, py = dh > H + 1 ? (t * H - (f[1] + f[3] / 2) * dh) / (H - dh) : 0.5;
+  img.style.objectPosition = `${Math.min(1, Math.max(0, px)) * 100}% ${Math.min(1, Math.max(0, py)) * 100}%`;
+}
+function layStrip(el) {
+  const k = el.dataset.k, f = FACES[k], im = cache[k], img = el.firstElementChild;
+  if (!f || !im.naturalWidth) return;
+  const rw = Math.min(1, f[2] * 1.3), rx = Math.max(0, Math.min(1 - rw, f[0] + f[2] / 2 - rw / 2));
+  const ry = Math.max(0, f[1] + f[3] * +el.dataset.a), rh = Math.min(1, f[1] + f[3] * +el.dataset.b) - ry;
+  el.style.setProperty("--ar", (rw * im.naturalWidth) / (rh * im.naturalHeight));
+  img.style.width = 100 / rw + "%"; img.style.left = (-rx / rw) * 100 + "%"; img.style.top = (-ry / rh) * 100 + "%";
+}
+function layShot(el) {
+  const k = el.dataset.k, f = FACES[k], im = cache[k], img = el.querySelector("img"), m = el.querySelector(".mask"), W = el.offsetWidth, H = el.offsetHeight;
+  if (!W || !im.naturalWidth) return;
+  const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight), dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+  let ox = (W - dw) / 2, oy = (H - dh) * 0.25;
+  if (f) { ox = Math.min(0, Math.max(W - dw, W / 2 - (f[0] + f[2] / 2) * dw)); oy = Math.min(0, Math.max(H - dh, H * 0.3 - (f[1] + f[3] / 2) * dh)); }
+  img.style.cssText = `position:absolute;max-width:none;width:${dw}px;height:${dh}px;left:${ox}px;top:${oy}px`;
+  if (m && f) { const mw = f[2] * dw * 1.55, mh = f[3] * dh * 1.75; m.style.cssText = `left:${ox + (f[0] + f[2] / 2) * dw - mw / 2}px;top:${oy + (f[1] + f[3] / 2) * dh - mh * 0.56}px;width:${mw}px;height:${mh}px`; }
+}
+function fit() {
+  const size = (sel, max, pad) => document.querySelectorAll(sel).forEach((el) => { const w = el.parentElement.clientWidth - pad; if (w > 0) el.style.fontSize = Math.max(18, Math.min(max, w / (el.textContent.length * 0.5))) + "px"; });
+  size(".card .last", 44, 4); size(".plate:not(.q) .last", 64, 28);
+  fitTitle($("pTitle")); fitTitle($("setsTitle"));
+  document.querySelectorAll("img.pic").forEach((im) => focus(im, 0.42));
+  document.querySelectorAll(".strip").forEach(layStrip);
+  document.querySelectorAll(".shot").forEach(layShot);
+}
+
+// ---------- Screen type 1: reveal card (jersey, eyes, no head, emoji, initials, job) ----------
+function shirt(n) {
+  return `<svg viewBox="0 0 300 340" role="img" aria-label="Shirt number ${n}"><defs><linearGradient id="jb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--shirt)"/><stop offset="1" style="stop-color:var(--shirt-2)"/></linearGradient></defs>
+  <path d="M72 18 L112 6 Q150 34 188 6 L228 18 L292 72 L256 120 L232 100 L232 332 L68 332 L68 100 L44 120 L8 72 Z" fill="url(#jb)" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M112 6 Q150 34 188 6" fill="none" style="stroke:var(--trim)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M11 76 L42 117 M289 76 L258 117" style="stroke:var(--trim)" stroke-width="9" stroke-linecap="round"/>
+  <text x="150" y="98" text-anchor="middle" font-family="Anton, 'Arial Narrow', Impact, sans-serif" font-size="24" letter-spacing="10" fill="rgba(255,255,255,.5)">? ? ? ? ?</text>
+  <text x="150" y="${n.length === 1 ? 272 : 262}" text-anchor="middle" font-family="Anton, 'Arial Narrow', Impact, sans-serif" font-size="${n.length === 1 ? 184 : 150}" fill="#fff">${n}</text></svg>`;
+}
+const strip = (k, band) => (st) => { const r = st === 0 ? BANDS[band] : BANDS[band][0] < 0.4 ? [-0.42, 0.66] : [0.16, 1.1]; return `<span class="strip" data-k="${k}" data-a="${r[0]}" data-b="${r[1]}"><img src="${src(k)}" alt=""></span><span class="cap">${st === 0 ? "Sirf itna dekh ke batao" : "Ab pehchana?"}</span>`; };
+function Reveal(cfg) {
+  const items = cfg.items;
+  let i, open, stage, hint, marks, end, busy;
+  function start() { i = 0; open = false; stage = 0; hint = false; marks = []; end = false; busy = false; enter({ undo, key }, cfg.title); draw(); }
+  function draw(slide) {
+    if (end) {
+      const miss = items.filter((_, k) => marks[k] === false).map((x) => x.label);
+      ui({ sub: "Final score", undo: true }); $("stage").innerHTML = score(marks.filter(Boolean).length, marks.length, "Sahi jawab", miss.length ? "Missed: " + miss.join(", ") : marks.length ? "Perfect round" : "");
+      ctl(endBtns(start)); return;
+    }
+    const q = items[i];
+    ui({ sub: q.note || cfg.sub, count: `<b>${i + 1}</b> / ${items.length}`, undo: i > 0 || open || stage > 0, line: hint && q.hint ? `<small>CricSignal hint</small>${q.hint}` : "" });
+    const f = document.createElement("button");
+    f.type = "button"; f.className = "flip" + (open ? " on" : "") + (slide ? " come" : ""); f.setAttribute("aria-label", open ? "Answer shown" : "Reveal");
+    f.innerHTML = `<span class="face front">${q.front(stage)}</span><span class="face back">${q.num ? `<span class="num">${q.num}</span>` : ""}${q.a.map((k) => person(k, q.role)).join("")}</span>`;
+    f.onclick = () => { if (!open) step(); };
+    $("stage").replaceChildren(f);
+    if (slide) raf2(() => f.classList.remove("come"));
+    buttons(); fit();
+  }
+  function buttons() {
+    const q = items[i], more = stage < (q.stages || 1) - 1;
+    ctl(open ? [{ t: ICON.cross + "Missed", c: "no", f: () => mark(false) }, { t: ICON.tick + "Got it", c: "yes", f: () => mark(true) }]
+      : [q.hint && !q.open && { t: "CricSignal hint", f: () => { hint = !hint; $("pLine").innerHTML = hint ? `<small>CricSignal hint</small>${q.hint}` : ""; } }, q.open && { t: "End here", f: () => { end = true; draw(); } }, { t: more ? "Show more" : "Reveal", c: q.hint || q.open ? "go" : "go wide", f: step }]);
+  }
+  function step() {
+    const q = items[i]; if (end || open) return; buzz();
+    if (stage < (q.stages || 1) - 1) { stage++; draw(); return; }
+    open = true; const f = $("stage").querySelector(".flip"); if (f) f.classList.add("on");
+    $("pLine").textContent = ""; $("pUndo").disabled = false; buttons();
+  }
+  function mark(ok) {
+    if (!open || end || busy) return; marks[i] = ok;
+    if (i + 1 >= items.length) { end = true; draw(); return; }
+    busy = true; const f = $("stage").querySelector(".flip"); if (f) f.classList.add("gone");
+    setTimeout(() => { i++; open = false; stage = 0; hint = false; draw(true); busy = false; }, 170);
+  }
+  function undo() {
+    if (end) { end = false; if (marks.length === items.length) { marks.pop(); open = true; } draw(); return; }
+    if (open) { open = false; draw(); return; }
+    if (stage > 0) { stage--; draw(); return; }
+    if (i > 0) { i--; marks.pop(); open = true; stage = (items[i].stages || 1) - 1; hint = false; draw(); }
+  }
+  function key(e) { if (end) return; if (e.key === " " || e.key === "Enter") { e.preventDefault(); step(); } if (e.key === "ArrowRight") mark(true); if (e.key === "ArrowLeft") mark(false); }
+  return { start };
+}
+const openNote = "Last one: leave it for the comments";
+const jersey = Reveal({ title: "Jersey number", sub: "Kiska number hai?", items: JERSEY.map(([n, a, hint, note, open]) => ({ front: () => shirt(n), a, num: n, hint, note, open, label: n })) });
+const eyes = Reveal({ title: "Aankhon se pehchano", sub: "Kaun hai?", items: EYES.map(([k, band], n) => ({ front: strip(k, band), stages: 2, a: [k], label: last(k), open: n === EYES.length - 1, note: n === EYES.length - 1 ? openNote : "" })) });
+const heads = Reveal({ title: "Bina sar ke", sub: "Pose dekh ke batao", items: HEADS.map(([k, hint]) => ({ front: () => `<span class="shot" data-k="${k}"><img src="${src(k)}" alt=""><span class="mask">?</span></span>`, a: [k], hint, label: last(k) })) });
+const emoji = Reveal({ title: "Emoji se naam", sub: "Emoji padh ke cricketer batao", items: EMOJI.map(([e, hint, k, open]) => ({ front: () => `<span class="emo">${e}</span>`, a: [k], hint, open, note: open ? openNote : "", label: last(k) })) });
+const initials = Reveal({ title: "Initials", sub: "Do letter, ek clue", items: INITIALS.map(([t, clue, a]) => ({ front: () => `<span class="let"><b>${t}</b><span>${clue}</span></span>`, a, label: t })) });
+const nick = Reveal({ title: "Nickname", sub: "Yeh kiska nickname hai?", items: NICK.map(([n, k, hint, open]) => ({ front: () => `<span class="let nick"><b>\u201C${n}\u201D</b></span>`, a: [k], hint, open, note: open ? openNote : "", label: n })) });
+const jobs = Reveal({ title: "Yeh kya kaam karte hain?", sub: "Unse poochho jo cricket nahi dekhte", items: JOBS.map(([k, role]) => ({ front: () => `<span class="person">${pic(k)}</span>`, a: [k], role, label: last(k) })) });
+
+// ---------- Screen type 2: face-offs (this or that, prime India v Sri Lanka) ----------
+function duel(list, tag, cls) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "card"; b.setAttribute("aria-label", "Pick " + list.map(full).join(" and "));
+  b.innerHTML = `<span class="ph">${list.map((k) => `<span class="p">${pic(k)}</span>`).join("")}${tag ? `<span class="team ${cls}">${tag}</span>` : ""}<span class="tick">${ICON.tick}</span></span><span class="who"><span class="first">${list.length === 1 ? P[list[0]][0] : " "}</span><span class="last">${list.map(last).join(" & ")}</span></span>`;
+  return b;
+}
+const arena = () => { $("stage").innerHTML = `<div class="arena"><div class="slot"></div><div class="slot"></div><div class="or">OR</div></div>`; return [...$("stage").querySelectorAll(".slot")]; };
+function confetti(a) {
+  const cv = document.createElement("canvas"); a.append(cv);
+  const w = (cv.width = a.clientWidth * 2), h = (cv.height = a.clientHeight * 2), g = cv.getContext("2d"), cols = ["#ffc531", "#37e08c", "#f4f7ff", "#ff7a3d", "#5aa9ff"];
+  const bits = Array.from({ length: 110 }, () => ({ x: w / 2 + (Math.random() - 0.5) * w * 0.3, y: h * 0.35, vx: (Math.random() - 0.5) * 26, vy: -Math.random() * 30 - 8, s: 8 + Math.random() * 12, r: Math.random() * 6, c: cols[(Math.random() * cols.length) | 0] }));
+  let t = 0;
+  (function tick() { g.clearRect(0, 0, w, h); for (const b of bits) { b.vy += 1.1; b.x += b.vx; b.y += b.vy; b.r += 0.2; g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore(); } if (++t < 110 && cv.isConnected) requestAnimationFrame(tick); else cv.remove(); })();
+}
+function Versus(L) {
+  let st, hist, busy, slots;
+  function start() { hist = []; busy = false; st = { p: [L.list[0], L.list[1]], next: 2, beaten: [], done: null }; enter({ undo, key, back: "sets" }, "This or that"); render(); }
+  function place(n, from) { const c = duel([st.p[n]]); if (from) c.classList.add(from); c.onclick = () => pick(n); slots[n].replaceChildren(c); if (from) raf2(() => c.classList.remove(from)); fit(); }
+  function info() { const total = L.list.length - 1; ui({ sub: L.name, count: `<b>${Math.min(st.beaten.length + 1, total)}</b> / ${total}`, undo: hist.length > 0, line: `<span class="lab">Out</span>` + st.beaten.slice(-7).filter((k) => !missing(k)).map((k) => `<img src="${src(k)}" alt="${full(k)}, out">`).join("") }); }
+  function render() { slots = arena(); place(0); place(1); info(); if (st.done != null) finish(st.done, false); else ctl([]); }
+  function pick(n) {
+    if (busy || st.done != null) return; busy = true; buzz(); hist.push(JSON.parse(JSON.stringify(st)));
+    const o = 1 - n, off = o === 0 ? "off-l" : "off-r";
+    slots[n].firstChild.classList.add("win"); slots[o].firstChild.classList.add(off); st.beaten.push(st.p[o]);
+    setTimeout(() => {
+      if (st.next >= L.list.length) { st.done = n; info(); finish(n, true); busy = false; return; }
+      st.p[o] = L.list[st.next++]; place(o, off); slots[n].firstChild.classList.remove("win"); info();
+      setTimeout(() => { busy = false; }, 140);
+    }, 230);
+  }
+  function finish(n, party) {
+    const a = $("stage").querySelector(".arena"); slots[1 - n].classList.add("lose"); a.classList.add("done");
+    const c = slots[n].firstChild; c.classList.remove("win");
+    const crown = document.createElement("div"); crown.className = "crown"; crown.textContent = "Winner"; c.querySelector(".ph").append(crown);
+    ctl([{ t: "Change ladder", f: () => setsFor() }, { t: "Next person", c: "go", f: start }]); fit();
+    if (party && !matchMedia("(prefers-reduced-motion: reduce)").matches) confetti(a);
+  }
+  function undo() { if (!hist.length || busy) return; st = hist.pop(); render(); }
+  function key(e) { if (e.key === "ArrowLeft") pick(0); if (e.key === "ArrowRight") pick(1); }
+  return { start };
+}
+function Prime() {
+  let i, picks, busy, slots;
+  const chips = () => `<span class="chips">${PRIME.map((_, k) => `<span class="chip ${picks[k] || ""}${k === i ? " cur" : ""}">${picks[k] ? picks[k].toUpperCase() : k + 1}</span>`).join("")}</span>`;
+  function start() { i = 0; picks = []; busy = false; enter({ undo, key }, PRIME[0][0]); draw(); }
+  function draw(slide) {
+    if (i >= PRIME.length) {
+      const a = picks.filter((p) => p === "ind").length, b = picks.length - a;
+      ui({ title: "Prime XI", sub: "Final score", undo: true, line: chips() });
+      $("stage").innerHTML = `<div class="score"><b><i class="blue">${a}</i><em> – </em><i>${b}</i></b><span>India · Sri Lanka</span><p>${a === b ? "Barabar" : (a > b ? "Prime India" : "Prime Sri Lanka") + " jeeta"}</p></div>`;
+      ctl(endBtns(start)); return;
+    }
+    const t = PRIME[i];
+    ui({ title: t[0], sub: "Prime India ya prime Sri Lanka?", count: `<b>${i + 1}</b> / ${PRIME.length}`, undo: i > 0, line: chips() });
+    slots = arena();
+    [["ind", "IND", "off-l"], ["sl", "SL", "off-r"]].forEach(([k, tag, off], n) => { const c = duel(t[n + 1], tag, k); if (slide) c.classList.add(off); c.onclick = () => pick(n); slots[n].append(c); if (slide) raf2(() => c.classList.remove(off)); });
+    ctl([]); fit();
+  }
+  function pick(n) {
+    if (busy || i >= PRIME.length) return; busy = true; buzz(); picks[i] = n === 0 ? "ind" : "sl";
+    slots[n].firstChild.classList.add("win"); slots[1 - n].firstChild.classList.add(n === 0 ? "off-r" : "off-l");
+    setTimeout(() => { i++; draw(true); busy = false; }, 280);
+  }
+  function undo() { if (i > 0 && !busy) { i--; picks.pop(); draw(); } }
+  function key(e) { if (e.key === "ArrowLeft") pick(0); if (e.key === "ArrowRight") pick(1); }
+  return { start };
+}
+const prime = Prime();
+
+// ---------- Screen type 3: blind ranking ----------
+function Rank(list) {
+  let k, slots;
+  const item = (x) => P[x] ? `<span class="ph">${pic(x)}</span><b>${full(x)}</b>` : `<b class="txt">${x}</b>`;
+  function start() { k = 0; slots = [null, null, null, null, null]; enter({ undo, back: "sets" }, "Blind ranking"); draw(); }
+  function draw() {
+    const done = k >= list.items.length, x = list.items[k];
+    ui({ sub: list.name, count: done ? "" : `<b>${k + 1}</b> / 5`, undo: k > 0, line: done ? "" : "Agla kaun aayega pata nahi" });
+    $("stage").innerHTML = `<div class="rank">${done ? "" : `<div class="now${P[x] ? "" : " txt"}">${item(x)}</div>`}<div class="slots">${slots.map((s, n) => `<button type="button" class="rslot${s ? " full" : ""}" data-n="${n}"${s || done ? " disabled" : ""}><i>${n + 1}</i>${s ? item(s) : `<span class="mt">${done ? "" : "Yahan rakho"}</span>`}</button>`).join("")}</div></div>`;
+    $("stage").querySelectorAll(".rslot:not([disabled])").forEach((b) => { b.onclick = () => { buzz(); slots[+b.dataset.n] = x; k++; draw(); }; });
+    ctl(done ? [{ t: "Change list", f: () => setsFor() }, { t: "Next person", c: "go", f: start }] : []); fit();
+  }
+  function undo() { if (k > 0) { k--; slots[slots.indexOf(list.items[k])] = null; draw(); } }
+  return { start };
+}
+
+// ---------- Screen type 4: three hints, and the one-percent ladder ----------
+function Hints() {
+  let i, lvl, shown, pts, log;
+  const back = (a) => typeof a === "string" ? person(a) : `<span class="ans"><span><b>${a[0]}</b><span>${a[1]}</span></span></span>`;
+  function start() { i = 0; lvl = 1; shown = false; pts = 0; log = []; enter({ undo, key }, "Teen hint"); draw(); }
+  function draw() {
+    if (i >= HINTS.length) { ui({ sub: "Final score", undo: true }); $("stage").innerHTML = score(pts, HINTS.length * 3, "Points", "3 on the first hint, 2 on the second, 1 on the third"); ctl(endBtns(start)); return; }
+    const [h, a] = HINTS[i], e = log[i];
+    ui({ sub: shown ? (e.ok ? `+${4 - e.lvl} point${e.lvl === 3 ? "" : "s"}` : "No points") : `Abhi ${4 - lvl} point${lvl === 3 ? "" : "s"}`, count: `<b>${i + 1}</b> / ${HINTS.length}`, undo: i > 0 || lvl > 1 || shown });
+    if (shown) { $("stage").innerHTML = `<div class="flip on static"><span class="face back">${back(a)}</span></div>`; ctl([{ t: i + 1 >= HINTS.length ? "See score" : "Next clue", c: "go", f: () => { i++; lvl = 1; shown = false; draw(); } }]); }
+    else {
+      $("stage").innerHTML = `<div class="hints">${h.slice(0, lvl).map((x, n) => `<div class="hint${n < lvl - 1 ? " old" : ""}"><small>CricSignal hint ${n + 1}</small>${x}</div>`).join("")}</div>`;
+      ctl([lvl < 3 ? { t: `CricSignal hint ${lvl + 1}`, f: () => { lvl++; buzz(); draw(); } } : { t: ICON.cross + "Missed", c: "no", f: () => reveal(false) }, { t: ICON.tick + "Got it", c: "yes", f: () => reveal(true) }]);
+    }
+    fit();
+  }
+  function reveal(ok) { buzz(); shown = true; log[i] = { lvl, ok }; if (ok) pts += 4 - lvl; draw(); }
+  function undo() {
+    if (i >= HINTS.length) { i--; lvl = log[i].lvl; shown = true; draw(); return; }
+    if (shown) { shown = false; if (log[i].ok) pts -= 4 - log[i].lvl; log.length = i; draw(); return; }
+    if (lvl > 1) { lvl--; draw(); return; }
+    if (i > 0) { i--; lvl = log[i].lvl; shown = true; draw(); }
+  }
+  function key(e) { if (e.key === "ArrowRight" && !shown && i < HINTS.length) reveal(true); }
+  return { start };
+}
+const hints = Hints();
+function Ladder() {
+  let i, shown, out;
+  function start() { i = 0; shown = false; out = false; enter({ undo }, "Ek percent fan"); draw(); }
+  function draw() {
+    const top = i >= LADDER.length;
+    ui({ sub: out || top ? "Result" : "Dekhte hain aap kitne percent fan ho", undo: i > 0 || shown || out });
+    if (out || top) {
+      const lvl = top ? "1%" : i > 0 ? LADDER[i - 1][0] : "0%";
+      $("stage").innerHTML = `<div class="score"><b>${top ? "TOP 1" : lvl.replace("%", "")}<em>%</em></b><span>${top ? "Asli fan" : "Fan level"}</span><p>${top ? "Paanchon sahi" : "Yahan atke: " + LADDER[i][1]}</p></div>`;
+      ctl(endBtns(start)); return;
+    }
+    $("stage").innerHTML = `<div class="rungs">${LADDER.map((r, n) => `<div class="rung${n < i ? " ok" : n === i ? " on" : ""}"><b>${r[0]}</b><span>${n === i ? r[1] + (shown ? `<em>${r[2]}</em>` : "") : n < i ? r[2] : ""}</span></div>`).join("")}</div>`;
+    ctl(shown ? [{ t: ICON.cross + "Wrong", c: "no", f: () => { out = true; draw(); } }, { t: ICON.tick + "Right", c: "yes", f: () => { i++; shown = false; buzz(); draw(); } }] : [{ t: "Reveal answer", c: "go", f: () => { shown = true; buzz(); draw(); } }]);
+  }
+  function undo() { if (out) { out = false; draw(); } else if (shown) { shown = false; draw(); } else if (i > 0) { i--; shown = true; draw(); } }
+  return { start };
+}
+const ladder = Ladder();
+
+// ---------- Screen type 5: quiz ----------
+let deck = [];
+function Quiz() {
+  let qs, i, got, right;
+  function start() { if (deck.length < 5) deck = shuffle(QUIZ.map((_, n) => n)); qs = deck.splice(0, 5); i = 0; got = null; right = 0; enter({}, "Sahi jawab"); draw(); }
+  function draw() {
+    if (i >= qs.length) { ui({ sub: "Final score" }); $("stage").innerHTML = score(right, qs.length, "Sahi jawab", "The next person gets five new questions"); ctl(endBtns(start)); return; }
+    const [q, o, c, f] = QUIZ[qs[i]];
+    ui({ sub: "Teen option, ek sahi", count: `<b>${i + 1}</b> / ${qs.length}` });
+    $("stage").innerHTML = `<div class="quiz"><div class="q">${q}</div>${o.map((x, n) => `<button type="button" class="opt${got == null ? "" : n === c ? " ok" : n === got ? " bad" : " dim"}" data-n="${n}">${x}</button>`).join("")}<div class="fact">${got == null ? "" : f}</div></div>`;
+    if (got == null) $("stage").querySelectorAll(".opt").forEach((b) => { b.onclick = () => { got = +b.dataset.n; if (got === c) right++; buzz(); draw(); }; });
+    ctl(got == null ? [] : [{ t: i + 1 >= qs.length ? "See score" : "Next question", c: "go", f: () => { i++; got = null; draw(); } }]);
+  }
+  return { start };
+}
+const quiz = Quiz();
+
+// ---------- Screen type 6: ten-second timer ----------
+function Timer() {
+  let i, t, id, state;
+  const C = 2 * Math.PI * 96;
+  const reset = () => { clearInterval(id); t = 10; state = "idle"; };
+  function start() { i = 0; reset(); enter({ stop: () => clearInterval(id) }, "Das second"); draw(); }
+  function draw() {
+    const over = state === "done" || state === "ans";
+    ui({ sub: over ? "Time!" : "10 second ka challenge", count: `<b>${i + 1}</b> / ${TIMER.length}` });
+    $("stage").innerHTML = `<div class="timer"><div class="chal">${TIMER[i][0]}</div><div class="ring${over ? " over" : ""}"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="trk"/><circle cx="110" cy="110" r="96" class="arc" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - t / 10)}" transform="rotate(-90 110 110)"/></svg><b>${t}</b></div><div class="answers">${state === "ans" ? TIMER[i][1] : ""}</div></div>`;
+    ctl(state === "idle" ? [{ t: "Start 10 seconds", c: "go", f: run }] : state === "run" ? [{ t: "Stop", f: () => { reset(); draw(); } }] : [state === "done" && { t: "Show answers", f: () => { state = "ans"; draw(); } }, { t: "Next challenge", c: "go", f: () => { i = (i + 1) % TIMER.length; reset(); draw(); } }]);
+  }
+  function run() {
+    state = "run"; draw(); buzz();
+    raf2(() => { const a = $("stage").querySelector(".arc"); if (a) a.setAttribute("stroke-dashoffset", C * 0.1); });
+    id = setInterval(() => {
+      t--; if (t <= 0) { clearInterval(id); t = 0; state = "done"; buzz(350); draw(); return; }
+      const a = $("stage").querySelector(".arc"), b = $("stage").querySelector(".ring b"); if (b) b.textContent = t; if (a) a.setAttribute("stroke-dashoffset", C * (1 - (t - 1) / 10));
+    }, 1000);
+  }
+  return { start };
+}
+const timer = Timer();
+
+// ---------- Home, set pickers, credits ----------
+function sets(title, sub, options) {
+  $("setsTitle").textContent = title; $("setsSub").textContent = sub; $("setList").replaceChildren();
+  options.forEach(([name, small, tag, go]) => { const b = document.createElement("button"); b.type = "button"; b.className = "ladder"; b.innerHTML = `<b>${name}</b><small>${small}</small><i>${tag}</i>`; b.onclick = go; $("setList").append(b); });
+  show("sets"); fit();
+}
+const versus = LADDERS.map(Versus), ranks = RANKS.map(Rank);
+const pickLadder = () => sets("This or that", "Pick a ladder", LADDERS.map((L, n) => [L.name, `Starts ${last(L.list[0])} ya ${last(L.list[1])} · ends with ${last(L.list.at(-1))}`, `${L.list.length - 1} picks`, versus[n].start]));
+const pickRank = () => sets("Blind ranking", "Pick a list", RANKS.map((R, n) => [R.name, "Five cards, one at a time", "5 slots", ranks[n].start]));
+let setsFor = pickLadder;
+const ROUNDS = [
+  ["Jersey number", JERSEY.length + " shirts", jersey.start], ["Aankhon se pehchano", EYES.length + " faces", eyes.start], ["Bina sar ke", HEADS.length + " photos", heads.start],
+  ["This or that", LADDERS.length + " ladders", () => { setsFor = pickLadder; pickLadder(); }], ["Prime India ya Sri Lanka", PRIME.length + " positions", prime.start], ["Blind ranking", RANKS.length + " lists", () => { setsFor = pickRank; pickRank(); }],
+  ["Teen hint", HINTS.length + " clues", hints.start], ["Emoji se naam", EMOJI.length + " names", emoji.start], ["Initials", INITIALS.length + " names", initials.start],
+  ["Sahi jawab", QUIZ.length + " questions", quiz.start], ["Das second", TIMER.length + " challenges", timer.start], ["Yeh kya kaam karte hain?", JOBS.length + " faces", jobs.start],
+  ["Ek percent fan", LADDER.length + " levels", ladder.start], ["Nickname", NICK.length + " names", nick.start]
+];
+ROUNDS.forEach(([name, tag, go], n) => { const b = document.createElement("button"); b.type = "button"; b.className = "tile"; b.innerHTML = `<u>${n + 1}</u><b>${name}</b><small>${tag}</small>`; b.onclick = go; $("rounds").append(b); });
+$("setsBack").onclick = () => show("home");
+$("pBack").onclick = () => { if (cur.back === "sets") setsFor(); else show("home"); };
+$("pUndo").onclick = () => { if (cur.undo) cur.undo(); };
+$("toCredits").onclick = () => show("credits");
+$("creditsBack").onclick = () => show("home");
+$("creditList").innerHTML = keys.map((k) => { const c = CREDITS[k]; return c ? `<li>${full(k)}: ${c.author || "unknown author"}, ${c.licence}. <a href="${c.page}" target="_blank" rel="noopener">Source</a></li>` : ""; }).join("");
+addEventListener("resize", fit);
+addEventListener("keydown", (e) => { if ($("play").hidden) return; if (e.key === "Backspace" && cur.undo) cur.undo(); else if (cur.key) cur.key(e); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("home").hidden) wakeOn(); });
+</script>
