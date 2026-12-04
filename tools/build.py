@@ -10,7 +10,7 @@ HEADS = [["act-dhoni", "Sweep shot, blue kit"], ["act-sachin", "Test whites, str
          ["virat-kohli", "Test whites"], ["lasith-malinga", "Sri Lanka ka flag"], ["shikhar-dhawan", "Camera ke peeche"]]
 JOBS = [["shubman-gill", "India ka ODI captain"], ["mohammed-shami", "India ka fast bowler"], ["zaheer-khan", "India ka left-arm fast bowler"],
         ["kapil-dev", "1983 World Cup jeetne wala captain"], ["yuvraj-singh", "2011 World Cup ka Player of the Tournament"], ["ms-dhoni", "World Cup jeetne wala captain"]]
-data = {"FACES": json.load(open("img/faces.json")), "CREDITS": json.load(open("img/credits.json")), "EXTRA": EXTRA, "EYES": EYES, "HEADS": HEADS, "JOBS": JOBS}
+data = {"HAVE": sorted(os.path.basename(f)[:-4] for f in glob.glob("img/*.jpg")), "FACES": json.load(open("img/faces.json")), "CREDITS": json.load(open("img/credits.json")), "EXTRA": EXTRA, "EYES": EYES, "HEADS": HEADS, "JOBS": JOBS}
 page = open("page.html").read()
 for k, v in data.items():
     a = "/*%s*/" % k; i = page.index(a); j = page.index("/*END*/", i)

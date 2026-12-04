@@ -381,9 +381,18 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Mat
 // Load every photo up front so a tap never waits on the network.
 const cache = {};
 const keys = [...Object.keys(P), ...Object.keys(EXTRA)];
+const have = new Set(["act-dhoni", "act-sachin", "act-yuvraj", "angelo-mathews", "anil-kumble", "arjuna-ranatunga", "chaminda-vaas", "gautam-gambhir", "hardik-pandya", "jasprit-bumrah", "kapil-dev", "kl-rahul", "kuldeep-yadav", "kumar-sangakkara", "lasith-malinga", "maheesh-theekshana", "mahela-jayawardene", "mohammed-shami", "mohammed-siraj", "ms-dhoni", "muttiah-muralitharan", "rahul-dravid", "ravichandran-ashwin", "ravindra-jadeja", "rishabh-pant", "rohit-sharma", "sachin-tendulkar", "sanath-jayasuriya", "shikhar-dhawan", "shubman-gill", "sourav-ganguly", "suryakumar-yadav", "tillakaratne-dilshan", "virat-kohli", "virender-sehwag", "wanindu-hasaranga", "yuvraj-singh", "zaheer-khan"]);   // photo files that exist; the rest show initials
 let loaded = 0;
-keys.forEach((k) => { const im = new Image(); im.onload = im.onerror = () => { loaded++; if (loaded === keys.length) { $("ready").textContent = `${keys.filter((x) => cache[x].naturalWidth).length} of ${keys.length} photos ready`; fit(); } else $("ready").textContent = `Loading photos… ${loaded}/${keys.length}`; }; im.src = src(k); cache[k] = im; });
-const missing = (k) => cache[k].complete && !cache[k].naturalWidth;
+const counted = () => { loaded++; const ok = keys.filter((x) => have.has(x) && cache[x] && cache[x].naturalWidth).length; $("ready").textContent = loaded < keys.length ? `Loading photos\u2026 ${loaded}/${keys.length}` : `${ok} of ${have.size} photos ready`; if (loaded === keys.length) fit(); };
+// A failed load is retried three times, because the network near a full ground drops requests.
+keys.forEach((k) => {
+  const im = new Image(); cache[k] = im; let tries = 0;
+  if (!have.has(k)) { im.failed = true; counted(); return; }
+  im.onload = counted;
+  im.onerror = () => { if (++tries <= 3) setTimeout(() => { im.src = src(k) + "?r=" + tries; }, 700 * tries); else { im.failed = true; counted(); } };
+  im.src = src(k);
+});
+const missing = (k) => !!cache[k].failed;
 const pic = (k) => missing(k) ? `<span class="init">${P[who(k)][0][0]}${P[who(k)][1][0]}</span>` : `<img class="pic" data-k="${k}" src="${src(k)}" alt="">`;
 const person = (k, role) => `<span class="person">${pic(k)}<span class="plate"><span class="first">${P[who(k)][0]}</span><span class="last">${P[who(k)][1]}</span>${role ? `<span class="role">${role}</span>` : ""}</span></span>`;
 
